@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenshots and Photos Gallery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="site-layout">
+        <nav class="sidebar">
+            <h2><li><a href="index.html">Game Jam<br>Elliott Davis</a></li></h2>
+            <ul>
+                <li><a href="live-documents.html">Live Documents</a></li>
+                <li><a href="screenshots-and-photos.html" aria-current="page">Screenshots and Photos Gallery</a></li>
+                <li><a href="blog.html">Blog</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="page-header">
+                <h1>Screenshots and Photos Gallery</h1>
+            </header>
+
+            <div id="gallery" class="image-gallery"></div>
+            <p id="gallery-status" role="status"></p>
+        </main>
+    </div>
+
+    <script>
+        async function loadGallery() {
+            const gallery = document.getElementById("gallery");
+            const status = document.getElementById("gallery-status");
+            const columnCount = 3;
+            const columns = [];
+
+            for (let i = 0; i < columnCount; i++) {
+                const col = document.createElement('div');
+                col.className = 'masonry-column';
+                gallery.appendChild(col);
+                columns.push(col);
+            }
+
+            function getShortestColumn() {
+                return columns.reduce((shortest, current) => {
+                    return current.offsetHeight < shortest.offsetHeight ? current : shortest;
+                }, columns[0]);
+            }
+
+            function addItem(element) {
+                const targetColumn = getShortestColumn();
+                targetColumn.appendChild(element);
+            }
+
+            try {
+                const response = await fetch(
+                    "images/screenshots_and_photos/manifest.json"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Gallery manifest unavailable.");
+                }
+
+                const imageFiles = await response.json();
+
+                imageFiles.forEach(file => {
+                    const imageUrl =
+                        "images/screenshots_and_photos/" + file;
+
+                    const card = document.createElement("a");
+                    card.className = "image-card";
+                    card.href = imageUrl;
+                    card.target = "_blank";
+                    card.rel = "noopener noreferrer";
+                    card.setAttribute("aria-label", "Open " + file);
+
+                    const image = document.createElement("img");
+                    image.src = imageUrl;
+                    image.alt = file;
+                    image.loading = "lazy";
+
+                    card.appendChild(image);
+                    addItem(card);
+                });
+
+                status.textContent = imageFiles.length
+                    ? ""
+                    : "No images found.";
+            } catch (error) {
+                status.textContent =
+                    "Unable to load the gallery. Check the gallery image manifest.";
+            }
+        }
+
+        loadGallery();
+    </script>
+</body>
+
+</html>

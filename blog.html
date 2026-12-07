@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="site-layout">
+        <nav class="sidebar">
+            <h2><li><a href="index.html">Game Jam<br>Elliott Davis</a></li></h2>
+            <ul>
+                <li><a href="live-documents.html">Live Documents</a></li>
+                <li><a href="screenshots-and-photos.html">Screenshots and Photos Gallery</a></li>
+                <li><a href="blog.html" aria-current="page">Blog</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="page-header">
+                <h1>Blog</h1>
+            </header>
+
+            <div id="blog-posts" class="blog-post-list"></div>
+        </main>
+    </div>
+
+    <script>
+        function parseCSV(text) {
+            const rows = [];
+            let row = [];
+            let field = "";
+            let quoted = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const character = text[i];
+
+                if (character === '"') {
+                    if (quoted && text[i + 1] === '"') {
+                        field += '"';
+                        i++;
+                    } else {
+                        quoted = !quoted;
+                    }
+                } else if (character === "," && !quoted) {
+                    row.push(field);
+                    field = "";
+                } else if ((character === "\n" || character === "\r") && !quoted) {
+                    if (character === "\r" && text[i + 1] === "\n") i++;
+                    row.push(field);
+                    if (row.some(value => value.trim() !== "")) rows.push(row);
+                    row = [];
+                    field = "";
+                } else {
+                    field += character;
+                }
+            }
+
+            if (field !== "" || row.length) {
+                row.push(field);
+                if (row.some(value => value.trim() !== "")) rows.push(row);
+            }
+
+            if (!rows.length) return [];
+
+            const headers = rows.shift().map(value => value.trim());
+
+            return rows.map(values =>
+                Object.fromEntries(
+                    headers.map((header, index) => [
+                        header,
+                        (values[index] || "").trim()
+                    ])
+                )
+            );
+        }
+
+        function parseImageList(value) {
+            const images = [];
+
+            let current = "";
+            let escaped = false;
+
+            for (const character of value) {
+                if (escaped) {
+                    current += character;
+                    escaped = false;
+                } else if (character === "\\") {
+                    escaped = true;
+                } else if (character === ",") {
+                    if (current.trim()) images.push(current.trim());
+                    current = "";
+                } else {
+                    current += character;
+                }
+            }
+
+            if (escaped) current += "\\";
+            if (current.trim()) images.push(current.trim());
+
+            return images;
+        }
+
+        async function loadBlogPosts() {
+            const container = document.getElementById("blog-posts");
+
+            try {
+                const response = await fetch("blog_posts.csv");
+                if (!response.ok) throw new Error("Unable to load blog posts.");
+
+                const posts = parseCSV(await response.text());
+
+                posts.forEach(postData => {
+                    const article = document.createElement("article");
+                    article.className = "blog-post info-section";
+
+                    const title = document.createElement("h2");
+                    title.textContent = postData.title;
+
+                    const description = document.createElement("p");
+                    description.className = "blog-description";
+                    description.textContent = postData.description;
+
+                    const imageContainer = document.createElement("div");
+                    imageContainer.className = "blog-images";
+
+                    parseImageList(postData.images || "").forEach(imageUrl => {
+                        const image = document.createElement("img");
+                        image.src = imageUrl;
+                        image.alt = postData.title;
+                        image.loading = "lazy";
+                        imageContainer.appendChild(image);
+                    });
+
+                    article.append(title, description, imageContainer);
+                    container.appendChild(article);
+                });
+            } catch (error) {
+                container.textContent = "Unable to load blog posts.";
+            }
+        }
+
+        loadBlogPosts();
+    </script>
+</body>
+</html>
