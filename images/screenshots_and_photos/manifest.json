@@ -1,9 +1,27 @@
 [
-    "test_image.png",
-    "test_image.png",
-    "test_image.png",
-    "test_image.png",
-    "test_image.png",
-    "test_image.png",
-    "test_image.png"
+    {
+        "file": "test_image.png",
+        "width": 59,
+        "height": 58
+    },
+    {
+        "file": "test_image.png",
+        "width": 59,
+        "height": 58
+    },
+    {
+        "file": "test_image.png",
+        "width": 59,
+        "height": 58
+    },
+    {
+        "file": "test_image.png",
+        "width": 59,
+        "height": 58
+    },
+    {
+        "file": "test_image.png",
+        "width": 59,
+        "height": 58
+    }
 ]

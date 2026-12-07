@@ -34,66 +34,89 @@
             const gallery = document.getElementById("gallery");
             const status = document.getElementById("gallery-status");
             const columnCount = 3;
+            const columnWidths = [];
+            const columnHeights = [];
             const columns = [];
-
+    
+            gallery.innerHTML = "";
+    
             for (let i = 0; i < columnCount; i++) {
-                const col = document.createElement('div');
-                col.className = 'masonry-column';
-                gallery.appendChild(col);
-                columns.push(col);
+                const column = document.createElement("div");
+                column.className = "masonry-column";
+                gallery.appendChild(column);
+                columns.push(column);
+                columnHeights.push(0);
             }
-
-            function getShortestColumn() {
-                return columns.reduce((shortest, current) => {
-                    return current.offsetHeight < shortest.offsetHeight ? current : shortest;
-                }, columns[0]);
+    
+            const galleryWidth = gallery.clientWidth;
+            const columnGap = parseFloat(
+                getComputedStyle(gallery).columnGap
+            ) || 0;
+            const columnWidth =
+                (galleryWidth - (columnGap * (columnCount - 1))) / columnCount;
+    
+            function getShortestColumnIndex() {
+                return columnHeights.indexOf(Math.min(...columnHeights));
             }
-
-            function addItem(element) {
-                const targetColumn = getShortestColumn();
-                targetColumn.appendChild(element);
-            }
-
+    
             try {
                 const response = await fetch(
                     "images/screenshots_and_photos/manifest.json"
                 );
-
+    
                 if (!response.ok) {
                     throw new Error("Gallery manifest unavailable.");
                 }
-
+    
                 const imageFiles = await response.json();
-
-                imageFiles.forEach(file => {
+    
+                imageFiles.forEach(imageData => {
                     const imageUrl =
-                        "images/screenshots_and_photos/" + file;
-
+                        "images/screenshots_and_photos/" + imageData.file;
+    
+                    const aspectRatio =
+                        imageData.width / imageData.height;
+    
+                    const displayHeight =
+                        columnWidth / aspectRatio;
+    
+                    const columnIndex = getShortestColumnIndex();
+    
                     const card = document.createElement("a");
                     card.className = "image-card";
                     card.href = imageUrl;
                     card.target = "_blank";
                     card.rel = "noopener noreferrer";
-                    card.setAttribute("aria-label", "Open " + file);
-
+                    card.setAttribute(
+                        "aria-label",
+                        "Open " + imageData.file
+                    );
+    
                     const image = document.createElement("img");
                     image.src = imageUrl;
-                    image.alt = file;
+                    image.alt = imageData.file;
                     image.loading = "lazy";
-
+                    image.width = imageData.width;
+                    image.height = imageData.height;
+                    image.style.width = "100%";
+                    image.style.height = "auto";
+    
                     card.appendChild(image);
-                    addItem(card);
+                    columns[columnIndex].appendChild(card);
+    
+                    columnHeights[columnIndex] += displayHeight;
                 });
-
+    
                 status.textContent = imageFiles.length
                     ? ""
                     : "No images found.";
+    
             } catch (error) {
                 status.textContent =
                     "Unable to load the gallery. Check the gallery image manifest.";
             }
         }
-
+    
         loadGallery();
     </script>
 </body>
