@@ -1,8 +1,4 @@
-![[images/live_documents/PROCJAM_2026-1.png]]
-![[images/live_documents/PROCJAM_2026-2.png]]
-![[images/live_documents/PROCJAM_2026-3.png]]
-![[images/live_documents/PROCJAM_2026-4.png]]
-![alt text|800](images/live_documents/PROCJAM_2026-1.png)
-![alt text|800](images/live_documents/PROCJAM_2026-2.png)
-![alt text|800](images/live_documents/PROCJAM_2026-3.png)
-![alt text|800](images/live_documents/PROCJAM_2026-4.png)
+![page-1](images/live_documents/PROCJAM_2026-1.png)
+![page-2](images/live_documents/PROCJAM_2026-2.png)
+![page-3](images/live_documents/PROCJAM_2026-3.png)
+![page-4](images/live_documents/PROCJAM_2026-4.png)
