@@ -198,6 +198,48 @@ a:hover {
     outline-offset: 3px;
 }
 
+.carousel-arrow-previous {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    background-image: url("images/common/image_carousel_pip.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    cursor: pointer;
+}
+
+.carousel-arrow-next {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    background-image: url("images/common/image_carousel_pip.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    cursor: pointer;
+}
+
+.carousel-view-all {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    background-image: url("images/common/image_carousel_pip.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    cursor: pointer;
+}
+
 .page-indicator {
     color: var(--muted-color);
     font-size: 0.9rem;

@@ -1,21 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Live Documents</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
     <div class="site-layout">
         <nav class="sidebar">
-            <h2><li><a href="index.html">PROCJAM 2026<br>Elliott Davis</a></li></h2>
+            <h2>
+                <li><a href="index.html">PROCJAM 2026<br>Elliott Davis</a></li>
+            </h2>
             <ul>
                 <li><a href="live-documents.html" aria-current="page">Live Documents</a></li>
                 <li><a href="screenshots-and-photos.html">Screenshots and Photos Gallery</a></li>
                 <li><a href="blog.html">Blog</a></li>
             </ul>
-        </nav> 
+        </nav>
 
         <main class="main-content">
             <header class="page-header">
@@ -45,14 +49,20 @@
                 } else if (character === "," && !quoted) {
                     row.push(field);
                     field = "";
-                } else if ((character === "\n" || character === "\r") && !quoted) {
+                } else if (
+                    (character === "\n" || character === "\r") &&
+                    !quoted
+                ) {
                     if (character === "\r" && text[i + 1] === "\n") {
                         i++;
                     }
+
                     row.push(field);
+
                     if (row.some(value => value.trim() !== "")) {
                         rows.push(row);
                     }
+
                     row = [];
                     field = "";
                 } else {
@@ -62,6 +72,7 @@
 
             if (field !== "" || row.length > 0) {
                 row.push(field);
+
                 if (row.some(value => value.trim() !== "")) {
                     rows.push(row);
                 }
@@ -86,7 +97,10 @@
 
             try {
                 const response = await fetch("live_documents.csv");
-                if (!response.ok) throw new Error("Unable to load documents.");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load documents.");
+                }
 
                 const documents = parseCSV(await response.text());
 
@@ -100,46 +114,89 @@
 
                     let currentImageIndex = 0;
 
+                    const imageBasePath = "images/live_documents/";
+                    const imageFilename = documentData.base_filename;
+                    const imageUrl = pageNumber =>
+                        imageBasePath +
+                        imageFilename +
+                        "-" + pageNumber + ".png";
+
                     const section = document.createElement("section");
                     section.className = "document-carousel info-section";
 
                     const title = document.createElement("h2");
                     title.textContent = documentData.title;
 
+                    const imageLink = document.createElement("a");
+                    imageLink.target = "_blank";
+                    imageLink.rel = "noopener noreferrer";
+
                     const image = document.createElement("img");
                     image.className = "document-image";
                     image.alt = documentData.title + " page 1";
 
+                    imageLink.appendChild(image);
+
+                    const controls = document.createElement("div");
+                    controls.className = "carousel-controls";
+
                     const pagination = document.createElement("div");
                     pagination.className = "carousel-pagination";
-                    pagination.setAttribute("aria-label", "Document pages");
+                    pagination.setAttribute(
+                        "aria-label",
+                        "Document pages"
+                    );
+
+                    const previousButton = document.createElement("button");
+                    previousButton.type = "button";
+                    previousButton.className = "carousel-arrow-previous";
+                    previousButton.textContent = "‹";
+                    previousButton.setAttribute("aria-label", "Previous page");
 
                     const pageIndicator = document.createElement("p");
                     pageIndicator.className = "page-indicator";
 
+                    const nextButton = document.createElement("button");
+                    nextButton.type = "button";
+                    nextButton.className = "carousel-arrow-next";
+                    nextButton.textContent = "›";
+                    nextButton.setAttribute("aria-label", "Next page");
+
                     const pageButtons = [];
 
                     function displayPage(index) {
+                        if (index < 0 || index >= pageCount) return;
+
                         currentImageIndex = index;
 
-                        image.src =
-                            "images/live_documents/" +
-                            documentData.base_filename +
-                            "-" + (currentImageIndex + 1) + ".png";
+                        const currentImageUrl = imageUrl(
+                            currentImageIndex + 1
+                        );
 
+                        image.src = currentImageUrl;
                         image.alt =
                             documentData.title +
                             " page " + (currentImageIndex + 1);
+
+                        imageLink.href = currentImageUrl;
 
                         pageIndicator.textContent =
                             "Page " + (currentImageIndex + 1) +
                             " of " + pageCount;
 
+                        previousButton.disabled = currentImageIndex === 0;
+                        nextButton.disabled =
+                            currentImageIndex === pageCount - 1;
+
                         pageButtons.forEach((button, buttonIndex) => {
-                            const isActive = buttonIndex === currentImageIndex;
+                            const isActive =
+                                buttonIndex === currentImageIndex;
 
                             button.classList.toggle("active", isActive);
-                            button.setAttribute("aria-pressed", String(isActive));
+                            button.setAttribute(
+                                "aria-pressed",
+                                String(isActive)
+                            );
                             button.setAttribute(
                                 "aria-label",
                                 "Show page " + (buttonIndex + 1)
@@ -147,18 +204,50 @@
                         });
                     }
 
+                    previousButton.addEventListener("click", () => {
+                        displayPage(currentImageIndex - 1);
+                    });
+
+                    nextButton.addEventListener("click", () => {
+                        displayPage(currentImageIndex + 1);
+                    });
+
                     for (let index = 0; index < pageCount; index++) {
                         const button = document.createElement("button");
+
                         button.type = "button";
                         button.className = "carousel-pip";
-                        button.addEventListener("click", () => displayPage(index));
+
+                        button.addEventListener("click", () => {
+                            displayPage(index);
+                        });
 
                         pageButtons.push(button);
                         pagination.appendChild(button);
                     }
 
-                    section.append(title, image, pagination, pageIndicator);
+                    const viewAllLink = document.createElement("a");
+                    viewAllLink.className = "carousel-view-all";
+                    viewAllLink.href = documentData.base_filename + ".html";
+                    viewAllLink.textContent = "📜";
+                    viewAllLink.setAttribute("aria-label", "view all");
+
+                    controls.append(
+                        previousButton,
+                        viewAllLink,
+                        nextButton,
+                    );
+                    
+                    section.append(
+                        title,
+                        imageLink,
+                        pagination,
+                        pageIndicator,
+                        controls,
+                    );
+
                     container.appendChild(section);
+
                     displayPage(0);
                 });
             } catch (error) {
@@ -169,4 +258,5 @@
         loadDocumentCarousels();
     </script>
 </body>
+
 </html>
