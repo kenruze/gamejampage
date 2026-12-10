@@ -1,27 +1,17 @@
 [
     {
-        "file": "test_image.png",
-        "width": 59,
-        "height": 58
+        "file": "ElectricalBox.png",
+        "width": 3024,
+        "height": 4032
     },
     {
-        "file": "test_image.png",
-        "width": 59,
-        "height": 58
+        "file": "LibrarySetup.png",
+        "width": 4032,
+        "height": 3024
     },
     {
-        "file": "test_image.png",
-        "width": 59,
-        "height": 58
-    },
-    {
-        "file": "test_image.png",
-        "width": 59,
-        "height": 58
-    },
-    {
-        "file": "test_image.png",
-        "width": 59,
-        "height": 58
+        "file": "TileSocketGuideObjects.png",
+        "width": 1029,
+        "height": 706
     }
 ]
