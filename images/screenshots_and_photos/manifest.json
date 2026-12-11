@@ -1,13 +1,28 @@
 [
     {
-        "file": "ElectricalBox.png",
-        "width": 3024,
-        "height": 4032
+        "file": "GridTVolumeWithTiles.png",
+        "width": 759,
+        "height": 564
+    },
+    {
+        "file": "ASmallEnvironmentMadeOfTiles.png",
+        "width": 1144,
+        "height": 1111
+    },
+    {
+        "file": "GridVolumeInspectors.png",
+        "width": 338,
+        "height": 620
     },
     {
         "file": "LibrarySetup.png",
         "width": 4032,
         "height": 3024
+    },
+    {
+        "file": "ElectricalBox.png",
+        "width": 3024,
+        "height": 4032
     },
     {
         "file": "TileSocketGuideObjects.png",
